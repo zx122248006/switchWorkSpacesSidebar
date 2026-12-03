@@ -1,0 +1,10 @@
+# 排除不必要的文件
+.vscodeignore
+*.vsix
+resources/icon-128.svg
+.git
+.gitignore
+.DS_Store
+
+# Publishing workflow is not needed in the installed extension
+.github/**
