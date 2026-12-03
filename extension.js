@@ -348,6 +348,11 @@ function activate(context) {
   console.log('[switch WorkSpaces Sidebar] activate');
   const provider = new MainProvider(context);
   context.subscriptions.push(provider);
+  const recordCurrent = () => {
+    const uri = getCurrentWindowUri();
+    if (uri) provider.add(uri);
+    else provider.refresh();
+  };
 
   context.subscriptions.push(
     vscode.window.createTreeView('switchWorkSpaces.recent', { treeDataProvider: provider })
@@ -359,9 +364,13 @@ function activate(context) {
         canSelectFiles: false, canSelectFolders: true,
         canSelectMany: false, title: '选择要打开的文件夹'
       });
-      if (uris && uris[0]) {
-        await vscode.commands.executeCommand('vscode.openFolder', uris[0], { forceNewWindow: false, forceReuseWindow: true });
+      if (!uris?.[0]) return;
+      if (uris[0].toString() === getCurrentWindowUri()) {
+        // Opening the current folder may not reload the extension host.
+        recordCurrent();
+        return;
       }
+      await vscode.commands.executeCommand('vscode.openFolder', uris[0], { forceNewWindow: false, forceReuseWindow: true });
     }),
 
     vscode.commands.registerCommand('switchWorkSpaces.cloneGit', () => {
@@ -388,6 +397,7 @@ function activate(context) {
       const uriStr = resolveUri(p);
       if (!uriStr) { vscode.window.showErrorMessage('无法解析工作区地址'); return; }
       if (uriStr === getCurrentWindowUri()) {
+        recordCurrent();
         vscode.window.showInformationMessage('该工作区已在当前窗口打开');
         return;
       }
@@ -418,11 +428,6 @@ function activate(context) {
     vscode.commands.registerCommand('switchWorkSpaces.refresh', () => { provider.refresh(); })
   );
 
-  const recordCurrent = () => {
-    const uri = getCurrentWindowUri();
-    if (uri) provider.add(uri);
-    else provider.refresh();
-  };
   recordCurrent();
   context.subscriptions.push(vscode.workspace.onDidChangeWorkspaceFolders(recordCurrent));
 

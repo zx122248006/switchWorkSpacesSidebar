@@ -8,3 +8,4 @@ resources/icon-128.svg
 
 # Publishing workflow is not needed in the installed extension
 .github/**
+tests/**

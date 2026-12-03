@@ -1,8 +1,8 @@
 {
-  "name": "switchWorkSpacesSidebar",
+  "name": "switch-workspaces",
   "displayName": "switch WorkSpaces Sidebar",
   "description": "在 VS Code 活动栏打开最近的工作区：彩色头像、当前窗口标记、跨窗口自动同步。",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "zx122248006",
   "license": "MIT",
   "icon": "resources/icon.png",
